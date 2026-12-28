@@ -1,4 +1,4 @@
-import type { SignUpDto } from '@beauty/shared';
+import type { SignUpDto, UpdateProfileDto } from '@beauty/shared';
 import {
   ConflictException,
   Injectable,
@@ -6,10 +6,11 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { hashPassword, verifyPassword } from '../common/password';
 import { User } from './user.entity';
 import { UserUtils } from './user.utils';
+import { WorkingHoursService } from './working-hours/working-hours.service';
 
 const MAX_SLUG_ATTEMPTS = 10;
 
@@ -17,7 +18,10 @@ const MAX_SLUG_ATTEMPTS = 10;
 export class UserService {
   private readonly dummyHash = hashPassword('dummy-password-for-timing');
 
-  constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
+  constructor(
+    @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly workingHoursService: WorkingHoursService,
+  ) {}
 
   findById(id: string): Promise<User | null> {
     return this.users.findOneBy({ id });
@@ -39,17 +43,22 @@ export class UserService {
       }
 
       try {
-        return await this.users.save(
-          this.users.create({
-            slug,
-            firstName: data.firstName,
-            lastName: data.lastName,
-            telephone: data.telephone,
-            email: data.email ?? null,
-            photo: data.photo ?? null,
-            passwordHash,
-          }),
-        );
+        // One transaction: a user never exists without their working hours.
+        return await this.users.manager.transaction(async (manager) => {
+          const { id } = await manager.save(
+            manager.create(User, {
+              slug,
+              firstName: data.firstName,
+              lastName: data.lastName,
+              telephone: data.telephone,
+              email: data.email ?? null,
+              photo: data.photo ?? null,
+              passwordHash,
+            }),
+          );
+          await this.workingHoursService.createDefaults(id, manager);
+          return manager.findOneByOrFail(User, { id });
+        });
       } catch (error) {
         if (!UserUtils.isUniqueViolation(error)) {
           throw error;
@@ -62,10 +71,39 @@ export class UserService {
     throw new InternalServerErrorException('Could not generate a unique slug');
   }
 
+  /** Updates only the given fields. 409 when another user already has the email. */
+  async updateProfile(userId: string, data: UpdateProfileDto): Promise<User> {
+    const { practiceStartedAt, ...fields } = data;
+
+    try {
+      await this.users.update(
+        { id: userId },
+        {
+          ...fields,
+          ...(practiceStartedAt !== undefined && {
+            practiceStartedAt: practiceStartedAt && `${practiceStartedAt}-01`,
+          }),
+        },
+      );
+    } catch (error) {
+      // Email is the only unique column this update can touch.
+      if (UserUtils.isUniqueViolation(error)) {
+        throw new ConflictException('User with this email already exists');
+      }
+      throw error;
+    }
+
+    return this.users.findOneByOrFail({ id: userId });
+  }
+
+  /** True when nobody else uses the link. */
+  async isSlugAvailable(slug: string, userId: string): Promise<boolean> {
+    return !(await this.users.existsBy({ slug, id: Not(userId) }));
+  }
+
   /** Changes the master's public link. 409 when another user already has it. */
   async updateSlug(userId: string, slug: string): Promise<User> {
-    const owner = await this.users.findOneBy({ slug });
-    if (owner && owner.id !== userId) {
+    if (!(await this.isSlugAvailable(slug, userId))) {
       throw new ConflictException('This link is already taken');
     }
 

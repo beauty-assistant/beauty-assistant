@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { rateLimitOptions } from './common/rate-limit/rate-limit';
 import { validateEnv } from './config/env';
+import { databaseOptions } from './database/database-options';
 import { UserModule } from './user/user.module';
 
 @Module({
@@ -14,16 +15,10 @@ import { UserModule } from './user/user.module';
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        url: config.get<string>('DATABASE_URL'),
-        ssl:
-          config.get('DB_SSL') === 'true'
-            ? { rejectUnauthorized: false }
-            : false,
-        // uuid columns use the built-in gen_random_uuid() (Postgres 13+), no uuid-ossp extension needed.
-        uuidExtension: 'pgcrypto',
+        ...databaseOptions(config.getOrThrow<string>('DATABASE_URL'), config.get('DB_SSL') === 'true'),
         autoLoadEntities: true,
-        synchronize: true, // тільки на старті, див. примітку нижче
+        // Applies pending migrations before the app starts taking requests.
+        migrationsRun: true,
       }),
     }),
     ThrottlerModule.forRootAsync({
