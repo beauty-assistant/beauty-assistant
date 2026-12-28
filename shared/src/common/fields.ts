@@ -15,7 +15,8 @@ export const phoneSchema = z
     z.string().regex(PHONE_REGEX, {
       message: 'Phone must be in international format, e.g. +380501234567',
     }),
-  );
+  )
+  .meta({ example: '+380501234567' });
 
 export const nameSchema = z
   .string()
@@ -38,7 +39,8 @@ export const passwordSchema = z
   .regex(/\d/, { message: 'Password must contain a digit' })
   .refine((value) => !/\s/.test(value), {
     message: 'Password must not contain spaces',
-  });
+  })
+  .meta({ example: 'Passw0rdA' });
 
 /** Link to an already uploaded photo. */
 export const photoUrlSchema = z.url();

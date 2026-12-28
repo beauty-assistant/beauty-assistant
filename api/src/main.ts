@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { setupSwagger } from './swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -24,6 +25,11 @@ async function bootstrap() {
     // Lets the web client send and receive the auth cookies.
     credentials: true,
   });
+
+  // Off in production unless SWAGGER_ENABLED=true.
+  if (config.get<boolean>('SWAGGER_ENABLED') ?? process.env.NODE_ENV !== 'production') {
+    setupSwagger(app);
+  }
 
   await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }

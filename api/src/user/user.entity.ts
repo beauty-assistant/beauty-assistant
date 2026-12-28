@@ -32,6 +32,34 @@ export class User {
   @Column({ type: 'varchar', nullable: true })
   photo: string | null;
 
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  specialization: string | null;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  bio: string | null;
+
+  /** First day of the month the master started in, `YYYY-MM-DD`. The API exposes `YYYY-MM`. */
+  @Column({ type: 'date', nullable: true })
+  practiceStartedAt: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  city: string | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  address: string | null;
+
+  /** Without the leading `@`. */
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  instagram: string | null;
+
+  /** Without the leading `@`. */
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  telegram: string | null;
+
+  /** IANA time zone the working hours are in. */
+  @Column({ type: 'varchar', length: 64, default: 'Europe/Kyiv' })
+  timezone: string;
+
   /** Never selected by default: load it explicitly with `addSelect`. */
   @Column({ select: false })
   passwordHash: string;

@@ -45,5 +45,14 @@ export const slugSchema = z
 /** PATCH /user/me/slug */
 export const updateSlugSchema = z.object({ slug: slugSchema });
 
+/** GET /user/slug-availability?slug= */
+export const slugAvailabilityQuerySchema = z.object({ slug: slugSchema });
+
+export type SlugAvailabilityQuery = z.output<typeof slugAvailabilityQuerySchema>;
+
+export const slugAvailabilitySchema = z.object({ slug: z.string(), available: z.boolean() });
+
+export type SlugAvailability = z.infer<typeof slugAvailabilitySchema>;
+
 export type UpdateSlugInput = z.input<typeof updateSlugSchema>;
 export type UpdateSlugDto = z.output<typeof updateSlugSchema>;
