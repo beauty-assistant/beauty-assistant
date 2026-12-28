@@ -21,6 +21,14 @@ const envSchema = z.object({
   // Number of proxies in front of the app (Railway: 1), so the real client IP is used.
   // Defaults to 1 in production, 0 otherwise.
   TRUST_PROXY: z.preprocess(emptyAsUnset, z.coerce.number().int().min(0).optional()),
+  // API docs at /docs. Defaults to off in production, on otherwise.
+  SWAGGER_ENABLED: z.preprocess(
+    emptyAsUnset,
+    z
+      .enum(['true', 'false'])
+      .transform((v) => v === 'true')
+      .optional(),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;
