@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+# A stale incremental cache makes tsc skip files that are not in dist.
+**/*.tsbuildinfo
+app
+web
