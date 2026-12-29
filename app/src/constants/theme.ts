@@ -1,65 +1,66 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Design tokens from the "Pure Editorial Beauty" spec in Figma.
+ * Components take every color, size and font from here, never hardcode them.
  */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
-
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+export const colors = {
+  /** Screen background. */
+  background: '#F3F4F1',
+  /** Cards and inputs on top of the background. */
+  surface: '#FFFFFF',
+  /** Round buttons over a photo. */
+  surfaceOverlay: 'rgba(255, 255, 255, 0.9)',
+  /** Main buttons and accents. */
+  primary: '#1E201D',
+  primaryPressed: '#2E312F',
+  onPrimary: '#FFFFFF',
+  /** Sage accent: badges, highlights. */
+  accent: '#D5E2DF',
+  onAccent: '#273331',
+  text: '#191C1B',
+  textSecondary: '#5D5F5D',
+  placeholder: 'rgba(93, 95, 93, 0.6)',
+  outline: '#E2E3E0',
+  error: '#BA1A1A',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  section: 40,
+  /** Left and right padding of every screen. */
+  page: 20,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const radius = {
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 28,
+  full: 9999,
+} as const;
+
+/** Every weight is a separate font family: React Native can't pick a weight inside a custom font. */
+export const fonts = {
+  light: 'Commissioner_300Light',
+  regular: 'Commissioner_400Regular',
+  medium: 'Commissioner_500Medium',
+  semiBold: 'Commissioner_600SemiBold',
+} as const;
+
+export const typography = {
+  headline: { fontFamily: fonts.light, fontSize: 24, lineHeight: 30, letterSpacing: -0.2 },
+  title: { fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 24 },
+  bodyLarge: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
+  body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
+  bodySmall: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 },
+  label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18 },
+  labelSmall: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, letterSpacing: 0.2 },
+} as const;
+
+export const shadows = {
+  sm: { boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)' },
+  sheet: { boxShadow: '0px -8px 30px rgba(25, 28, 27, 0.06)' },
+} as const;
