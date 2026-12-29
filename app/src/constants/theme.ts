@@ -1,65 +1,42 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
-
+/** Design tokens from Figma. The design has only a light theme. */
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  background: '#f3f4f1',
+  card: '#ffffff',
+  /** Icon circles and quiet buttons on a white card. */
+  subtle: '#f9faf7',
+  /** Inputs on a white card. */
+  input: '#f3f4f1',
+  dark: '#1e201d',
+  ink: '#191c1b',
+  muted: '#5d5f5d',
+  placeholder: 'rgba(93,95,93,0.6)',
+  mint: '#d5e2df',
+  onMint: '#273331',
+  off: '#c9ccc8',
+  white: '#ffffff',
+  /** Buttons and inputs on the dark card. */
+  onDark: 'rgba(255,255,255,0.12)',
+  onDarkMuted: 'rgba(255,255,255,0.8)',
+  danger: '#a63d32',
+  dangerOnDark: '#ffb4a8',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+export const Fonts = {
+  light: 'Commissioner_300Light',
+  regular: 'Commissioner_400Regular',
+  medium: 'Commissioner_500Medium',
+  semibold: 'Commissioner_600SemiBold',
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Shadows = {
+  card: '0px 1px 2px rgba(0,0,0,0.05)',
+  sheet: '0px -8px 30px rgba(25,28,27,0.06)',
+  nav: '0px 4px 6px rgba(0,0,0,0.1), 0px 10px 15px rgba(0,0,0,0.1)',
+} as const;
+
+/** Side padding of every screen. */
+export const ScreenPadding = 20;
+/** Keeps the phone layout on tablets and in the browser. */
+export const MaxContentWidth = 480;
+/** Space the floating navigation takes, without the safe area. */
+export const NavBarSpace = 104;

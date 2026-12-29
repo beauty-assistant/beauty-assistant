@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npx expo export --platform web",
+  "buildCommand": "npm run shared:build && npx expo export --platform web",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "framework": null,
