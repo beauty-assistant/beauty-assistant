@@ -1,64 +1,52 @@
-import {
-  Commissioner_300Light,
-  Commissioner_400Regular,
-  Commissioner_500Medium,
-  Commissioner_600SemiBold,
-} from '@expo-google-fonts/commissioner';
-import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { colors } from '@/constants/theme';
+import { useAppFonts } from '@/hooks/useAppFonts';
+import { AppProviders } from '@/providers/AppProviders';
+import { useSessionStore } from '@/stores/session';
 
-import { ConnectionError } from '@/components/connection-error';
-import { Colors } from '@/constants/theme';
-import { SessionProvider, useSession } from '@/session/session';
-
+// Keep the splash screen until the fonts and the saved session are ready.
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontsError] = useFonts({
-    Commissioner_300Light,
-    Commissioner_400Regular,
-    Commissioner_500Medium,
-    Commissioner_600SemiBold,
-  });
-
-  return (
-    <SessionProvider>
-      <StatusBar style="dark" />
-      {/* Without the font the app still works, with the system one. */}
-      <Navigation ready={fontsLoaded || fontsError !== null} />
-    </SessionProvider>
-  );
-}
-
-function Navigation({ ready }: { ready: boolean }) {
-  const { status, retry } = useSession();
-  const visible = ready && status !== 'loading';
+  const areFontsReady = useAppFonts();
+  const status = useSessionStore((state) => state.status);
+  const restore = useSessionStore((state) => state.restore);
+  const isReady = areFontsReady && status !== 'loading';
 
   useEffect(() => {
-    if (visible) {
-      void SplashScreen.hideAsync();
-    }
-  }, [visible]);
+    void restore();
+  }, [restore]);
 
-  if (!visible) {
+  useEffect(() => {
+    if (isReady) {
+      SplashScreen.hide();
+    }
+  }, [isReady]);
+
+  if (!isReady) {
     return null;
-  }
-  if (status === 'unavailable') {
-    return <ConnectionError onRetry={retry} />;
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.background } }}>
-      <Stack.Screen name="index" />
-      <Stack.Protected guard={status === 'signedOut'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Protected guard={status === 'signedIn'}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-    </Stack>
+    <AppProviders>
+      <StatusBar style="dark" />
+      {/* Signing in or out flips the guards, and the router switches the screens by itself. */}
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Protected guard={status === 'signedIn'}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={status === 'signedOut'}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+    </AppProviders>
   );
 }
